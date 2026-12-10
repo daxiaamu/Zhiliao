@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.widget.Toast;
 
+import com.shatyuka.zhiliao.hooks.LaunchAd;
 import com.shatyuka.zhiliao.xposed.XC_MethodHook;
 import com.shatyuka.zhiliao.xposed.XposedBridge;
 import com.shatyuka.zhiliao.xposed.XposedHelpers;
@@ -20,6 +21,7 @@ import io.github.libxposed.api.XposedModuleInterface;
 public final class MainHook extends XposedModule {
     private String processName;
     private boolean initialized;
+    private Application startupApplication;
     private BroadcastReceiver restartReceiver;
 
     @Override
@@ -63,20 +65,40 @@ public final class MainHook extends XposedModule {
     private void hookApplicationCreate(ClassLoader classLoader) {
         XposedHelpers.findAndHookMethod(android.app.Instrumentation.class,
                 "callApplicationOnCreate", Application.class, new XC_MethodHook() {
-                    @Override protected void afterHookedMethod(MethodHookParam param) {
-                        if (initialized || !(param.args[0] instanceof Application)) return;
-                        initialized = true;
-                        Application application = (Application) param.args[0];
+                    @Override protected void beforeHookedMethod(MethodHookParam param) {
+                        if (initialized || startupApplication != null
+                                || !(param.args[0] instanceof Application application)
+                                || !Helper.hookPackage.equals(application.getPackageName())) return;
+                        startupApplication = application;
                         Helper.context = application;
-                        registerRestartReceiver(application);
-                        Helper.prefs = getRemotePreferences("zhiliao_preferences");
                         try {
-                            if (!Helper.init(classLoader, Helper.prefs)) {
+                            Helper.initCompatibility(getRemotePreferences("zhiliao_preferences"));
+                            // Ad tasks can run inside Application.onCreate. Only the narrowly
+                            // scoped startup hooks go here; DexKit and the rest stay after it.
+                            LaunchAd.hookStartupWork(classLoader);
+                        } catch (Throwable error) {
+                            XposedBridge.log("[Zhiliao] Early startup hooks unavailable: " + error);
+                        }
+                    }
+
+                    @Override protected void afterHookedMethod(MethodHookParam param) {
+                        if (initialized || startupApplication == null
+                                || startupApplication != param.args[0] || param.hasThrowable()) return;
+                        initialized = true;
+                        Application application = startupApplication;
+                        startupApplication = null;
+                        registerRestartReceiver(application);
+                        try {
+                            if (Helper.packageInfo == null)
+                                Helper.initCompatibility(getRemotePreferences("zhiliao_preferences"));
+                            if (!Helper.init(classLoader)) {
                                 Helper.toast("初始化失败，当前知乎版本可能暂不受支持："
                                         + Helper.packageInfo.versionName, Toast.LENGTH_SHORT);
                             } else {
                                 Hooks.init(classLoader);
                             }
+                        } catch (Exception error) {
+                            XposedBridge.log("[Zhiliao] Initialization failed: " + error);
                         } finally {
                             DexResolver.close();
                         }

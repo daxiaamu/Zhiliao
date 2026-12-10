@@ -61,14 +61,18 @@ public class Helper {
 
     /** @noinspection RedundantSuppression*/
     @SuppressWarnings("deprecation")
-    static boolean init(ClassLoader classLoader, SharedPreferences remotePreferences) {
+    static void initCompatibility(SharedPreferences remotePreferences)
+            throws PackageManager.NameNotFoundException {
+        prefs = remotePreferences;
+        packageInfo = context.getPackageManager().getPackageInfo(hookPackage, 0);
+        versionCode = packageInfo.versionCode;
+        String channel = packageInfo.applicationInfo != null
+                && packageInfo.applicationInfo.splitSourceDirs != null ? "play" : "domestic";
+        CompatibilityRegistry.initialize(modRes, prefs, versionCode, channel);
+    }
+
+    static boolean init(ClassLoader classLoader) {
         try {
-            prefs = remotePreferences;
-            packageInfo = context.getPackageManager().getPackageInfo("com.zhihu.android", 0);
-            versionCode = packageInfo.versionCode;
-            String channel = packageInfo.applicationInfo != null
-                    && packageInfo.applicationInfo.splitSourceDirs != null ? "play" : "domestic";
-            CompatibilityRegistry.initialize(modRes, prefs, versionCode, channel);
             DexResolver.open(hostApkPath, classLoader, prefs, versionCode);
             initSharedClasses(classLoader);
 

@@ -217,6 +217,27 @@ public class HookTest {
     }
 
     @Test
+    public void launchAdFlowResolvesAcrossAuditedHostVersions() throws Exception {
+        Method resolver = LaunchAd.class.getDeclaredMethod("resolveFlow", ClassLoader.class);
+        resolver.setAccessible(true);
+        for (PackageInfo host : packageInfos) {
+            String expected = switch (host.channel + ":" + host.versionCode) {
+                case "play:29522" -> "d";
+                case "domestic:40811" -> "a";
+                case "domestic:40408", "domestic:40608", "domestic:40612",
+                     "domestic:40816", "domestic:41512", "play:40530", "play:41312" -> "b";
+                default -> null;
+            };
+            if (expected == null) continue;
+            Object flow = resolver.invoke(null, host.classLoader);
+            assertNotNull(host.name + " must resolve the ad completion path", flow);
+            Method complete = flow.getClass().getDeclaredMethod("complete");
+            complete.setAccessible(true);
+            assertEquals(host.name, expected, ((Method) complete.invoke(flow)).getName());
+        }
+    }
+
+    @Test
     public void customFilterTest() {
         checkHook(new CustomFilter());
     }
