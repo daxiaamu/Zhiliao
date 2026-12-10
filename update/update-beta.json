@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "versionCode": 2026111608,
-  "versionName": "26.11.16-beta.8",
-  "url": "https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk",
+  "versionCode": 2026121009,
+  "versionName": "26.12.10-beta.9",
+  "url": "https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
   "urls": [
-    "https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk",
-    "https://ghfast.top/https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk",
-    "https://gh-proxy.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk",
-    "https://ghproxy.net/https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk",
-    "https://gh.llkk.cc/https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk",
-    "https://ghp.keleyaa.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk",
-    "https://gh.monlor.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.11.16-beta.8/Zhiliao_26.11.16-beta.8.apk"
+    "https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
+    "https://ghfast.top/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
+    "https://gh-proxy.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
+    "https://ghproxy.net/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
+    "https://gh.llkk.cc/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
+    "https://ghp.keleyaa.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
+    "https://gh.monlor.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk"
   ],
-  "sha256": "8cff06255d600c19eedb258de5d9d7a88f2063879c0c314bf70f6e03a49d15b3",
-  "changelog": "## 更新内容\n\n- 新增知乎国内版 11.6.1、11.8.0（40811/40816）及 11.9.0—11.15.0 的适配资料。\n- 新增知乎 Google Play 版 11.13.0 适配。\n- 改进 Google Play 版自动检测：精确解析 APKPure 版本，并增加 APKMirror 回退来源。\n- 同步远程兼容配置及内置适配清单，继续支持多 CDN 下发与 DexKit 未知版本回退。\n- 整理 README，补充应用截图与最新支持版本说明。\n\n## 已适配的知乎版本\n\n- 国内版：11.4.0、11.5.0、11.6.0、11.6.1、11.7.0、11.8.0、11.9.0、11.10.0、11.11.0、11.11.1、11.12.0、11.13.0、11.14.0、11.15.0\n- Google Play 版：10.95.0、11.5.0、11.13.0\n\n> 本版本为预发布版，建议先备份模块配置再升级。\n",
-  "publishedAt": "2026-11-15T17:40:10Z"
+  "sha256": "b09e6c52358ead52ff22a7b0fb7fb9b0d3688c1365b364b7abb27eeb3d62d953",
+  "changelog": "## 更新内容\n\n- 加强「移除启动广告并加速启动」：匹配不同知乎构建的开屏广告完成回调，跳过广告请求与展示等待。\n- 拦截已识别的开屏 SDK 初始化、素材预取和广告追踪任务，普通推送和首页预加载不在拦截范围内。\n- 将跳过广告的兜底检查限制在开屏页面，保留空闲任务原有的随机调度。\n\n## 冷启动实测\n\n一加 PLG110（Android 16）、知乎国内版 11.15.0，两版各测 12 次。到知乎首页首帧的中位数由 beta.8 的 **1.654 秒**降至 **1.511 秒**，快 **143 毫秒（约 8.6%）**。这是单机测试结果，不等同于信息流完全加载时间。\n\n[Android 开心版软件下载](https://pan.quark.cn/s/14e8a6044f77)\n",
+  "publishedAt": "2026-12-10T14:10:06Z"
 }
