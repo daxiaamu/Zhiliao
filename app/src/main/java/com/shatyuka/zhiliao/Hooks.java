@@ -36,6 +36,8 @@ import com.shatyuka.zhiliao.hooks.Tag;
 import com.shatyuka.zhiliao.hooks.TemplateAdView;
 import com.shatyuka.zhiliao.hooks.ThirdPartyLogin;
 import com.shatyuka.zhiliao.hooks.VIPBanner;
+import com.shatyuka.zhiliao.hooks.ImageSource;
+import com.shatyuka.zhiliao.hooks.Watermark;
 import com.shatyuka.zhiliao.hooks.WebView;
 import com.shatyuka.zhiliao.xposed.XposedBridge;
 
@@ -72,6 +74,8 @@ public class Hooks {
             new FollowButton(),
             new FullScreen(),
             new AutoRefresh(),
+            new ImageSource(),
+            new Watermark(),
     };
 
     public static void init(final ClassLoader classLoader) {

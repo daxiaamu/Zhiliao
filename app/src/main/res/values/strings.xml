@@ -135,8 +135,10 @@
     <string name="horizontal_answers_summary">启用手势切换回答</string>
     <string name="horizontal_sensitivity_value">滑动灵敏度：%1$d</string>
     <string name="horizontal_sensitivity_summary">数值越大，触发切换所需的滑动距离越短</string>
-    <string name="remove_web_watermark">移除网页水印</string>
-    <string name="remove_web_watermark_summary">清理回答网页背景水印</string>
+    <string name="remove_web_watermark">移除水印</string>
+    <string name="remove_web_watermark_summary">移除页面、视频与混合容器中的水印；像素级水印无法移除</string>
+    <string name="replace_watermarked_images">图片换源去水印</string>
+    <string name="replace_watermarked_images_summary">实验性：仅对服务端另发原图的图片水印有效</string>
     <string name="filter_title_regex">标题正则</string>
     <string name="filter_author_regex">作者正则</string>
     <string name="filter_content_regex">内容正则</string>
