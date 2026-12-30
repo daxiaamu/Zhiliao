@@ -5,6 +5,8 @@ import com.shatyuka.zhiliao.xposed.XC_MethodHook;
 import com.shatyuka.zhiliao.xposed.XposedBridge;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
 
 /**
@@ -19,6 +21,7 @@ public class ImageSource implements IHook {
 
     static Class<?> pinContentDeserializer;
     static Method pinContentDeserialize;
+    static Field PinContent_originalUrl;
     static Field PinContent_isWatermark;
     static Field PinContent_watermarkUrl;
 
@@ -49,11 +52,13 @@ public class ImageSource implements IHook {
         if (pinContentDeserializer != null) {
             Class<?> pinContent = loadClassOrNull(classLoader, "com.zhihu.android.api.model.PinContent");
             if (pinContent != null) {
+                PinContent_originalUrl = fieldOfType(pinContent, "originalUrl", String.class);
                 PinContent_isWatermark = fieldOfType(pinContent, "isWatermark", boolean.class);
                 PinContent_watermarkUrl = fieldOfType(pinContent, "watermarkUrl", String.class);
             }
             // deserialize 声明在父类 BaseObjectStdDeserializer 上，本类只有构造器与 processMember
-            if (pinContentDeserializer.getSuperclass() != null) {
+            if (PinContent_originalUrl != null && PinContent_isWatermark != null
+                    && PinContent_watermarkUrl != null && pinContentDeserializer.getSuperclass() != null) {
                 for (Method method : pinContentDeserializer.getSuperclass().getDeclaredMethods()) {
                     if ("deserialize".equals(method.getName()) && method.getParameterCount() == 2) {
                         method.setAccessible(true);
@@ -93,18 +98,32 @@ public class ImageSource implements IHook {
                     // 父类方法被所有 AutoJackson 反序列化复用，必须限定目标类型
                     if (param.thisObject == null || param.thisObject.getClass() != pinContentDeserializer)
                         return;
-                    Object content = param.getResult();
-                    if (content == null)
-                        return;
                     try {
-                        if (PinContent_isWatermark != null)
-                            PinContent_isWatermark.setBoolean(content, false);
-                        if (PinContent_watermarkUrl != null)
-                            PinContent_watermarkUrl.set(content, null);
-                    } catch (Throwable ignored) {
+                        usePinOriginal(param.getResult());
+                    } catch (IllegalAccessException ignored) {
                     }
                 }
             });
+        }
+    }
+
+    static void usePinOriginal(Object content) throws IllegalAccessException {
+        if (!PinContent_originalUrl.getDeclaringClass().isInstance(content)
+                || !isImageUrl(PinContent_originalUrl.get(content)))
+            return;
+        PinContent_isWatermark.setBoolean(content, false);
+        PinContent_watermarkUrl.set(content, null);
+    }
+
+    private static boolean isImageUrl(Object value) {
+        if (!(value instanceof String) || ((String) value).isEmpty())
+            return false;
+        try {
+            URI uri = new URI((String) value);
+            return uri.getHost() != null && ("https".equalsIgnoreCase(uri.getScheme())
+                    || "http".equalsIgnoreCase(uri.getScheme()));
+        } catch (URISyntaxException ignored) {
+            return false;
         }
     }
 
@@ -112,7 +131,7 @@ public class ImageSource implements IHook {
         if (!(value instanceof List))
             return null;
         for (Object item : (List<?>) value) {
-            if (item instanceof String && !((String) item).isEmpty())
+            if (isImageUrl(item))
                 return (String) item;
         }
         return null;

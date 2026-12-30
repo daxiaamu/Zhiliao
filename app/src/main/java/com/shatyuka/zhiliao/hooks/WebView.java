@@ -91,6 +91,8 @@ public class WebView implements IHook {
 
     @Override
     public void hook() throws Throwable {
+        if (!enabled())
+            return;
         boolean hideWaterMark = Helper.prefs.getBoolean("switch_watermark", false);
         boolean hideSubscribe = Helper.prefs.getBoolean("switch_subscribe", false);
         if (hideWaterMark || hideSubscribe) {
@@ -101,7 +103,7 @@ public class WebView implements IHook {
         XposedBridge.hookAllConstructors(android.webkit.WebView.class, new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
-                if (Helper.prefs.getBoolean("switch_webview_debug", false)) {
+                if (enabled() && Helper.prefs.getBoolean("switch_webview_debug", false)) {
                     XposedHelpers.callStaticMethod(android.webkit.WebView.class, "setWebContentsDebuggingEnabled", true);
                 }
             }
@@ -128,7 +130,7 @@ public class WebView implements IHook {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
                     injectScript(param.args[0]);
-                    if (!(param.args[0] instanceof android.webkit.WebView))
+                    if (!enabled() || !(param.args[0] instanceof android.webkit.WebView))
                         return;
                     android.webkit.WebView webview = (android.webkit.WebView) param.args[0];
                     String js = Helper.prefs.getString("edit_js", null);
@@ -140,8 +142,12 @@ public class WebView implements IHook {
         }
     }
 
+    private static boolean enabled() {
+        return Helper.prefs.getBoolean("switch_mainswitch", false);
+    }
+
     static void injectScript(Object webview) {
-        if (!(webview instanceof android.webkit.WebView))
+        if (!enabled() || !(webview instanceof android.webkit.WebView))
             return;
         String script = getScript(Helper.prefs.getBoolean("switch_watermark", false),
                 Helper.prefs.getBoolean("switch_subscribe", false));
