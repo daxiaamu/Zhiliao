@@ -1055,6 +1055,7 @@ class MainActivity : ComponentActivity() {
 
         private val WEBVIEW_OPTIONS = listOf(
             HookOption("switch_watermark", R.string.remove_web_watermark, R.string.remove_web_watermark_summary),
+            HookOption("switch_imagesource", R.string.replace_watermarked_images, R.string.replace_watermarked_images_summary),
             HookOption("switch_webview_debug", R.string.enable_webview_debug, R.string.enable_webview_debug_summary),
         )
 

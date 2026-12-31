@@ -113,7 +113,8 @@ public class Helper {
                 IZhihuWebView = null;
             }
         }
-        WebViewClientWrapper = findClass(classLoader, "com.zhihu.android.app.mercury.web.", 0, 2,
+        // Play 11.13 uses a1, immediately beyond the a0..z0 range.
+        WebViewClientWrapper = findClass(classLoader, "com.zhihu.android.app.mercury.web.", 0, 3,
                 (Class<?> clazz) -> clazz.getSuperclass() == WebViewClient.class);
         if (WebViewClientWrapper == null)
             WebViewClientWrapper = DexResolver.findClassBySuper("web_view_client_wrapper",

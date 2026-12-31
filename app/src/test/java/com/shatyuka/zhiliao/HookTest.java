@@ -15,6 +15,7 @@ import com.shatyuka.zhiliao.hooks.HeadZoneBanner;
 import com.shatyuka.zhiliao.hooks.Horizontal;
 import com.shatyuka.zhiliao.hooks.HotBanner;
 import com.shatyuka.zhiliao.hooks.IHook;
+import com.shatyuka.zhiliao.hooks.ImageSource;
 import com.shatyuka.zhiliao.hooks.LaunchAd;
 import com.shatyuka.zhiliao.hooks.LiveButton;
 import com.shatyuka.zhiliao.hooks.MineHybridView;
@@ -28,6 +29,8 @@ import com.shatyuka.zhiliao.hooks.Tag;
 import com.shatyuka.zhiliao.hooks.TemplateAdView;
 import com.shatyuka.zhiliao.hooks.ThirdPartyLogin;
 import com.shatyuka.zhiliao.hooks.VIPBanner;
+import com.shatyuka.zhiliao.hooks.Watermark;
+import com.shatyuka.zhiliao.hooks.WebView;
 
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
@@ -209,6 +212,37 @@ public class HookTest {
     @Test
     public void templateAdViewTest() {
         checkHook(new TemplateAdView(), 29522);
+    }
+
+    @Test
+    public void watermarkTargetsResolveOnModernFixtures() throws Throwable {
+        boolean checked = false;
+        for (PackageInfo fixture : packageInfos) {
+            if (fixture.versionCode < 29522)
+                continue;
+            checked = true;
+            Helper.versionCode = fixture.versionCode;
+            try (InputStream catalog = new FileInputStream("src/main/assets/compatibility/compatibility-v1.json")) {
+                CompatibilityRegistry.initialize(catalog, fixture.versionCode, fixture.channel);
+            }
+            Helper.initSharedClasses(fixture.classLoader);
+            assertNotNull(fixture.name, Helper.WebViewClientWrapper);
+            Helper.WebViewClientWrapper.getDeclaredMethod("onPageStarted",
+                    android.webkit.WebView.class, String.class, android.graphics.Bitmap.class);
+            Helper.WebViewClientWrapper.getDeclaredMethod("onPageFinished",
+                    android.webkit.WebView.class, String.class);
+            for (IHook hook : new IHook[]{new ImageSource(), new Watermark(), new WebView()}) {
+                resetState(hook.getClass());
+                hook.init(fixture.classLoader);
+                for (Field field : hook.getClass().getDeclaredFields()) {
+                    if (Modifier.isStatic(field.getModifiers()) && field.getType() == Method.class) {
+                        field.setAccessible(true);
+                        assertNotNull(fixture.name + ": " + field.getName(), field.get(null));
+                    }
+                }
+            }
+        }
+        assumeTrue("No modern Zhihu fixture available", checked);
     }
 
     @Test
