@@ -5,8 +5,10 @@ import com.shatyuka.zhiliao.xposed.XC_MethodHook;
 import com.shatyuka.zhiliao.xposed.XposedBridge;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -17,7 +19,10 @@ import java.util.List;
  */
 public class ImageSource implements IHook {
     static Method getImageUrl;
+    static Method getImageUrlHasWaterMark;
+    static Method refreshViewerImages;
     static Field ZRichImageBean_originalUrls;
+    static Field ZRichImageBean_urls;
 
     static Class<?> pinContentDeserializer;
     static Method pinContentDeserialize;
@@ -37,14 +42,13 @@ public class ImageSource implements IHook {
         if (zrichBean != null && zrichExt != null) {
             ZRichImageBean_originalUrls = listField(zrichBean, "originalUrls");
             if (ZRichImageBean_originalUrls != null) {
-                for (Method method : zrichExt.getDeclaredMethods()) {
-                    if (method.getReturnType() == String.class && method.getParameterCount() == 1
-                            && method.getParameterTypes()[0] == zrichBean && "getImageUrl".equals(method.getName())) {
-                        method.setAccessible(true);
-                        getImageUrl = method;
-                        break;
-                    }
-                }
+                ZRichImageBean_urls = listField(zrichBean, "urls");
+                getImageUrl = imageGetter(zrichExt, zrichBean, "getImageUrl");
+                getImageUrlHasWaterMark = imageGetter(zrichExt, zrichBean, "getImageUrlHasWaterMark");
+                Class<?> viewer = loadClassOrNull(classLoader,
+                        "com.zhihu.android.images_viewer.fragment.ZHImagesViewerFragment");
+                if (viewer != null && ZRichImageBean_urls != null)
+                    refreshViewerImages = viewerRefresh(viewer);
             }
         }
 
@@ -69,7 +73,7 @@ public class ImageSource implements IHook {
             }
         }
 
-        if (getImageUrl == null && pinContentDeserialize == null)
+        if (getImageUrl == null && getImageUrlHasWaterMark == null && pinContentDeserialize == null)
             throw new ClassNotFoundException("ZRichImageBeanExtKt.getImageUrl / PinContentAutoJacksonDeserializer");
     }
 
@@ -78,15 +82,32 @@ public class ImageSource implements IHook {
         if (!Helper.prefs.getBoolean("switch_mainswitch", false) || !Helper.prefs.getBoolean("switch_imagesource", false))
             return;
 
-        if (getImageUrl != null) {
-            XposedBridge.hookMethod(getImageUrl, new XC_MethodHook() {
+        ViewerImageSources sources = new ViewerImageSources();
+        for (Method getter : new Method[]{getImageUrl, getImageUrlHasWaterMark}) {
+            if (getter == null)
+                continue;
+            XposedBridge.hookMethod(getter, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
                     if (param.args == null || param.args.length == 0 || param.args[0] == null)
                         return;
                     String original = firstUrl(ZRichImageBean_originalUrls.get(param.args[0]));
-                    if (original != null)
-                        param.setResult(original);
+                    if (original == null)
+                        return;
+                    if (refreshViewerImages != null)
+                        sources.remember(ZRichImageBean_urls.get(param.args[0]), original);
+                    param.setResult(original);
+                }
+            });
+        }
+
+        // 点击图片后查看器会异步重建列表，覆盖正文传入的原图地址。
+        if (refreshViewerImages != null) {
+            XposedBridge.hookMethod(refreshViewerImages, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    if (param.args[0] instanceof ArrayList<?> urls)
+                        param.args[0] = sources.replace(urls);
                 }
             });
         }
@@ -105,6 +126,31 @@ public class ImageSource implements IHook {
                 }
             });
         }
+    }
+
+    private static Method imageGetter(Class<?> ext, Class<?> bean, String name) {
+        try {
+            Method method = ext.getDeclaredMethod(name, bean);
+            return method.getReturnType() == String.class && Modifier.isStatic(method.getModifiers()) ? method : null;
+        } catch (NoSuchMethodException ignored) {
+            return null;
+        }
+    }
+
+    // 名称随版本混淆，仅在签名唯一时启用，避免误改其他列表。
+    static Method viewerRefresh(Class<?> viewer) {
+        Method match = null;
+        for (Method method : viewer.getDeclaredMethods()) {
+            int flags = method.getModifiers();
+            if (!Modifier.isPrivate(flags) || Modifier.isStatic(flags) || method.getReturnType() != void.class
+                    || method.getParameterCount() != 2 || method.getParameterTypes()[0] != ArrayList.class
+                    || method.getParameterTypes()[1] != int.class)
+                continue;
+            if (match != null)
+                return null;
+            match = method;
+        }
+        return match;
     }
 
     static void usePinOriginal(Object content) throws IllegalAccessException {

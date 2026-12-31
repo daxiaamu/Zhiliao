@@ -7,6 +7,7 @@ import com.shatyuka.zhiliao.Helper;
 import org.junit.Test;
 
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.Arrays;
 
 import static org.junit.Assert.*;
@@ -52,6 +53,36 @@ public class WatermarkTest {
         assertNull(ImageSource.firstUrl(null));
         assertNull(ImageSource.firstUrl(Arrays.asList(null, "", "  ", 42, "file:///local", "https://")));
         assertEquals(ORIGINAL, ImageSource.firstUrl(Arrays.asList("invalid", ORIGINAL, MARKED)));
+    }
+
+    @Test
+    public void viewerReplacesOnlyMatchingVariantsAndKeepsOrder() {
+        ViewerImageSources sources = new ViewerImageSources();
+        String id = "v2-0123456789abcdef0123456789abcdef";
+        String image = "https://pic1.zhimg.com/" + id + ".jpg?a=1";
+        String resized = "https://picx.zhimg.com/80/" + id + "_1440w.jpg?source=feed";
+        String original = "https://pic2.zhimg.com/v2-abcdef0123456789abcdef0123456789.jpg?size=large";
+        ArrayList<Object> input = new ArrayList<>(Arrays.asList(null, MARKED, resized, image, 42));
+        assertSame(input, sources.replace(input));
+        sources.remember(Arrays.asList(null, image), original);
+        assertEquals(Arrays.asList(null, MARKED, original, original, 42), sources.replace(input));
+        assertEquals(resized, input.get(2));
+        assertEquals(image, input.get(3));
+    }
+
+    @Test
+    public void viewerIgnoresMissingOriginalUnrelatedHostsAndLookalikes() {
+        ViewerImageSources sources = new ViewerImageSources();
+        String image = "https://pic1.zhimg.com/v2-0123456789abcdef0123456789abcdef.jpg";
+        String original = "https://picx.zhimg.com/v2-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg";
+        sources.remember(Arrays.asList(image), null);
+        sources.remember(Arrays.asList(image), "not a url");
+        ArrayList<String> input = new ArrayList<>(Arrays.asList(image));
+        assertSame(input, sources.replace(input));
+        sources.remember(input, original);
+        ArrayList<String> unrelated = new ArrayList<>(Arrays.asList(
+                image.replace("zhimg.com", "zhimg.com.invalid"), image.replace(".jpg", "0.jpg"), original));
+        assertSame(unrelated, sources.replace(unrelated));
     }
 
     @Test
