@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "versionCode": 2026121009,
-  "versionName": "26.12.10-beta.9",
-  "url": "https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
+  "versionCode": 2027010110,
+  "versionName": "27.01.01-beta.10",
+  "url": "https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk",
   "urls": [
-    "https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
-    "https://ghfast.top/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
-    "https://gh-proxy.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
-    "https://ghproxy.net/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
-    "https://gh.llkk.cc/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
-    "https://ghp.keleyaa.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk",
-    "https://gh.monlor.com/https://github.com/daxiaamu/Zhiliao/releases/download/v26.12.10-beta.9/Zhiliao_26.12.10-beta.9.apk"
+    "https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk",
+    "https://ghfast.top/https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk",
+    "https://gh-proxy.com/https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk",
+    "https://ghproxy.net/https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk",
+    "https://gh.llkk.cc/https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk",
+    "https://ghp.keleyaa.com/https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk",
+    "https://gh.monlor.com/https://github.com/daxiaamu/Zhiliao/releases/download/v27.01.01-beta.10/Zhiliao_27.01.01-beta.10.apk"
   ],
-  "sha256": "b09e6c52358ead52ff22a7b0fb7fb9b0d3688c1365b364b7abb27eeb3d62d953",
-  "changelog": "## 更新内容\n\n- 加强「移除启动广告并加速启动」：匹配不同知乎构建的开屏广告完成回调，跳过广告请求与展示等待。\n- 拦截已识别的开屏 SDK 初始化、素材预取和广告追踪任务，普通推送和首页预加载不在拦截范围内。\n- 将跳过广告的兜底检查限制在开屏页面，保留空闲任务原有的随机调度。\n\n## 冷启动实测\n\n一加 PLG110（Android 16）、知乎国内版 11.15.0，两版各测 12 次。到知乎首页首帧的中位数由 beta.8 的 **1.654 秒**降至 **1.511 秒**，快 **143 毫秒（约 8.6%）**。这是单机测试结果，不等同于信息流完全加载时间。\n\n[Android 开心版软件下载](https://pan.quark.cn/s/14e8a6044f77)\n",
-  "publishedAt": "2026-12-10T14:10:06Z"
+  "sha256": "104bf4f7329a789df7e0db57abdd55a182bfa73c8b63a2362021359d2a1d7ff3",
+  "changelog": "## 更新内容\n\n- 「移除水印」现在支持知乎视频和混合页面中的原生水印。网页动态加载或重绘后也能继续生效。\n- 新增「图片换源去水印」（实验性，默认关闭）。在回答、文章和想法中优先使用知乎提供的原图。修复了打开大图后，查看器刷新列表又换回带水印图片的问题。\n- 关闭知了总开关后，不再注入网页脚本。补充知乎 Google Play 版 11.13 的 WebView 适配。\n\n## 使用说明\n\n在知了的 WebView 设置中按需开启「移除水印」或「图片换源去水印」，然后重启知乎。图片换源仅在知乎另行提供可用原图时生效，无法擦除已写入图片或视频画面的水印。\n\n在 Android 16、LSPosed 2.2.1 和知乎国内版 11.15.0 上，用独立测试包验证了视频水印、网页动态样式和专栏大图换源。\n\n感谢 @Piracola 在 [#14](https://github.com/daxiaamu/Zhiliao/pull/14) 中贡献去水印功能。\n",
+  "publishedAt": "2027-01-01T13:24:42Z"
 }
